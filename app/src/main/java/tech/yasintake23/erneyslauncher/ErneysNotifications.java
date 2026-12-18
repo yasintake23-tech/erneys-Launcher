@@ -4,13 +4,13 @@ import android.service.notification.StatusBarNotification;
 import android.content.Intent;
 
 public class ErneysNotifications extends NotificationListenerService {
-    public static final String CHANGED="tech.yasintake23.erneyslauncher.NOTIFICATIONS_CHANGED";
+    static volatile Runnable observer;
     private static volatile ErneysNotifications current;
     @Override public void onListenerConnected(){current=this; changed();}
     @Override public void onListenerDisconnected(){if(current==this)current=null;changed();}
     @Override public void onNotificationPosted(StatusBarNotification sbn){changed();}
     @Override public void onNotificationRemoved(StatusBarNotification sbn){changed();}
-    private void changed(){sendBroadcast(new Intent(CHANGED).setPackage(getPackageName()));}
+    private void changed(){Runnable r=observer;if(r!=null)r.run();}
     public static boolean connected(){return current!=null;}
     public static StatusBarNotification[] snapshot(){
         ErneysNotifications n=current;
